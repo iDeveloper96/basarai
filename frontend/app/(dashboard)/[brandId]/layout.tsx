@@ -83,8 +83,8 @@ export default async function BrandLayout({
   params,
 }: {
   children: React.ReactNode
-  params: { brandId: string }
+  params: Promise<{ brandId: string }>
 }) {
-  await ensureBrandAccess(params.brandId)
+  await ensureBrandAccess((await params).brandId)
   return <>{children}</>
 }

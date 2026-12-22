@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Check, Eye, EyeOff, ImagePlus, KeyRound, Palette } from 'lucide-react'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
-import { useSignIn } from '@clerk/nextjs'
+import { useSignIn } from '@clerk/nextjs/legacy'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -63,6 +63,12 @@ export default function LoginPage() {
         await setActive({ session: result.createdSessionId })
         router.push('/brands')
         router.refresh()
+        return
+      }
+      // Clerk asks for extra proof when a password is used on a new device.
+      if (result.status === 'needs_client_trust') {
+        setMethod('link')
+        setError('We don’t recognise this device. Use “Email me a link” to log in.')
         return
       }
       setError('Unable to complete sign-in. Please try again.')
