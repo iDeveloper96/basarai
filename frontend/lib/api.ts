@@ -11,10 +11,17 @@ declare global {
 // ClerkProvider can render children before ClerkJS finishes initializing
 // window.Clerk. Wait for it (bounded) so cold-load requests from effects
 // don't go out unauthenticated and 401.
+//
+// setActive({ redirectUrl }), used by the email link page, also sets session to
+// undefined while it navigates. Wait that out too: undefined means "not known
+// yet", null means signed out.
 async function waitForClerk(timeoutMs = 5000): Promise<void> {
   if (typeof window === 'undefined') return
   const start = Date.now()
-  while (!window.Clerk?.loaded && Date.now() - start < timeoutMs) {
+  while (
+    (!window.Clerk?.loaded || window.Clerk.session === undefined) &&
+    Date.now() - start < timeoutMs
+  ) {
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
 }
