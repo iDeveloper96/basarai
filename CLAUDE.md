@@ -55,6 +55,11 @@ Python 3.13 (backend), TypeScript 5.x (frontend): Follow standard conventions
 - Feature branches follow `NNN-feature-name` convention (e.g., `002-dockerization`)
 - Always run `/speckit.analyze` after generating tasks to check cross-artifact consistency
 
+## Testing
+
+- Whenever you add a test file, make sure `make test` runs it: if the `test` target in `Makefile` doesn't already cover the file, add it there in the same change
+- Then run `make test` and confirm the new tests appear in the output
+
 ## Supabase
 
 - Remote Supabase only — no local Supabase. Connect via `supabase link --project-ref <ref>`, push migrations with `supabase db push`
