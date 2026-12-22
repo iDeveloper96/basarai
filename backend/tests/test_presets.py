@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+import pytest
+
 from app.services.presets import (
     MODEL_FOR_PROVIDER,
     PLATFORM_PRESETS,
@@ -42,6 +44,40 @@ def test_sanitize_brand_name_simple():
 
 def test_sanitize_brand_name_non_ascii_fallback():
     assert sanitize_brand_name("日本語") == "brand"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("قهوة النور", "قهوة-النور"),
+        ("  مرسى!!  للسباحة؟ ", "مرسى-للسباحة"),
+        ("Nour قهوة 2026", "nour-قهوة-2026"),
+        ("مقهى ٢٤", "مقهى-٢٤"),
+        # Vowel marks stay attached instead of splitting the word
+        ("قَهْوَة", "قَهْوَة"),
+        # Hamza typed as a separate combining mark
+        ("ا\u0654حمد", "ا\u0654حمد"),
+        # Persian/Urdu letters use the same script
+        ("چای پارس", "چای-پارس"),
+    ],
+)
+def test_sanitize_brand_name_keeps_arabic(raw, expected):
+    assert sanitize_brand_name(raw) == expected
+
+
+def test_sanitize_brand_name_arabic_punctuation_only_fallback():
+    assert sanitize_brand_name("،؛؟۔٪") == "brand"
+
+
+def test_sanitize_brand_name_arabic_truncation_at_40():
+    result = sanitize_brand_name("ا" * 39 + " " + "ب" * 10)
+    assert result == "ا" * 39
+
+
+def test_build_download_filename_arabic_brand():
+    dt = datetime(2026, 4, 11, 14, 30, 52, tzinfo=timezone.utc)
+    result = build_download_filename("قهوة النور", "instagram_post", dt)
+    assert result == "قهوة-النور-instagram_post-20260411-143052.png"
 
 
 def test_sanitize_brand_name_only_punctuation_fallback():
