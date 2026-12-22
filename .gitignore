@@ -236,3 +236,5 @@ credentials.json
 .agents/
 .specs/
 .specify
+.claude/skills/
+scripts/setup-env.sh
