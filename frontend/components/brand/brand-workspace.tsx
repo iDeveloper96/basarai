@@ -25,7 +25,8 @@ export function onBrandTextColor(hex: string): string {
   const g = toLinear(parseInt(c.slice(2, 4), 16) / 255)
   const b = toLinear(parseInt(c.slice(4, 6), 16) / 255)
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.5 ? '#0B1220' : '#FFFFFF'
+  // 0.1925 is where #0B1220 and white have equal contrast; above it, dark reads better.
+  return luminance > 0.1925 ? '#0B1220' : '#FFFFFF'
 }
 
 /** Accepts #abc / #aabbcc / aabbcc. Returns 6 hex chars, or null if invalid. */
