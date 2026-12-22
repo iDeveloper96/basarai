@@ -12,6 +12,9 @@ ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
 ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
+# Browser calls go through the Next.js /api proxy. Inlined at build time.
+ENV NEXT_PUBLIC_API_URL=/api
+
 RUN npm run build
 
 FROM python:3.13-slim AS backend-builder
